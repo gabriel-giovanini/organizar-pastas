@@ -1,0 +1,14 @@
+{
+  "name": "smartdocs",
+  "version": "1.0.0",
+  "description": "SmartDocs - Organizador Inteligente de Comprovantes Bancários em PDF",
+  "private": true,
+  "scripts": {
+    "start": "cd server && npm run start",
+    "dev:server": "cd server && npm run dev",
+    "dev:web": "cd web && npm run dev",
+    "build:web": "cd web && npm run build",
+    "gerar:amostras": "cd server && npm run amostras"
+  }
+}
+

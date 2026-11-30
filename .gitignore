@@ -1,0 +1,15 @@
+node_modules/
+web/dist/
+server/data/
+runtime/
+referencias/
+SMARTDOCS_PORTATIL/
+SMARTDOCS_PORTATIL.zip
+KIT_DEMONSTRACAO_SMARTDOCS/
+KIT_DEMONSTRACAO_SMARTDOCS.zip
+.agents/
+design-system/
+*.log
+.env
+.DS_Store
+Thumbs.db
