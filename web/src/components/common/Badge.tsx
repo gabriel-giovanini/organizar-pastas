@@ -10,8 +10,8 @@ interface BadgeProps {
 export const StatusBadge: React.FC<BadgeProps> = ({ status, label, className = '' }) => {
   const config: Record<string, { text: string; dot: string; defaultLabel: string }> = {
     organizado: {
-      text: 'text-emerald-700',
-      dot: 'bg-emerald-600',
+      text: 'text-[#0F5C4D]',
+      dot: 'bg-[#0F5C4D]',
       defaultLabel: 'Conciliado',
     },
     revisao: {
@@ -40,8 +40,8 @@ export const StatusBadge: React.FC<BadgeProps> = ({ status, label, className = '
       defaultLabel: 'Falha de leitura',
     },
     processando: {
-      text: 'text-[#0369A1]',
-      dot: 'bg-[#0369A1]',
+      text: 'text-[#0F5C4D]',
+      dot: 'bg-[#0F5C4D]',
       defaultLabel: 'Em execução',
     },
     na_fila: {
@@ -73,8 +73,8 @@ export const StatusBadge: React.FC<BadgeProps> = ({ status, label, className = '
   };
 
   return (
-    <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${item.text} ${className}`}>
-      <span className={`w-1.5 h-1.5 rounded-xs ${item.dot} shrink-0`} />
+    <span className={`inline-flex items-center gap-2 text-xs font-semibold ${item.text} ${className}`}>
+      <span className={`w-2 h-2 ${item.dot} shrink-0`} />
       <span>{label || item.defaultLabel}</span>
     </span>
   );

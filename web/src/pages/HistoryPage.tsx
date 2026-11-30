@@ -93,7 +93,7 @@ export const HistoryPage: React.FC = () => {
                       <div className="flex items-center justify-end gap-2">
                         <a
                           href={api.getExportUrl({ batch: b.id })}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-semibold bg-[#0A0F0E] text-white hover:bg-slate-800 transition-colors"
                           title="Exportar arquivo ZIP deste lote"
                         >
                           <Download className="w-3.5 h-3.5" />

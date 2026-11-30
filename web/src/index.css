@@ -1,59 +1,82 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
 
 /* ==========================================================================
-   SMARTDOCS DESIGN SYSTEM
-   - Superfície institucional limpa (#F6F7F9 fundo, #FFFFFF painéis, bordas retas 4px-6px)
-   - Zero pílulas arredondadas ("cara de IA"), zero faixas laterais arco-íris
+   SMARTDOCS SAPORE — BESPOKE LUXURY DESIGN SYSTEM (PROMPT UNIVERSAL v2)
+   - Paleta autoral coesa: Imperial Emerald (#0F5C4D) + Obsidian (#0A0F0E) + Porcelain (#F5F6F4)
+   - 70% neutros leves, 20% superfícies/tinta profunda, 10% esmeralda imperial
+   - Tipografia: Montserrat (display, números tabulares, kickers) + DM Sans (corpo)
+   - Motion editorial: entradas escalonadas, spring em modais, seta › em botões
    ========================================================================== */
 
 :root {
-  --primitive-slate-950: #090d16;
-  --primitive-slate-900: #0f172a;
-  --primitive-slate-800: #1e293b;
-  --primitive-slate-700: #334155;
-  --primitive-slate-600: #475569;
-  --primitive-slate-500: #64748b;
-  --primitive-slate-300: #cbd5e1;
-  --primitive-slate-200: #e2e8f0;
-  --primitive-slate-100: #f1f5f9;
-  --primitive-slate-50:  #f6f7f9;
-  --primitive-white:     #ffffff;
+  /* Escala completa da marca — Imperial Emerald */
+  --brand-50:  #eef7f5;
+  --brand-100: #d5ebe6;
+  --brand-200: #add6ce;
+  --brand-300: #7ab9ad;
+  --brand-400: #499789;
+  --brand-500: #287a6c;
+  --brand-600: #186658;
+  --brand-700: #0f5c4d;
+  --brand-800: #0b463b;
+  --brand-900: #08352d;
+  --brand-950: #04211c;
 
-  --primitive-sky-800:   #075985;
-  --primitive-sky-700:   #0369a1;
-  --primitive-sky-100:   #e0f2fe;
-  --primitive-sky-50:    #f0f9ff;
+  /* Tokens semânticos */
+  --bg:            #f5f6f4;
+  --surface:       #ffffff;
+  --surface-2:     #eceee9;
+  --obsidian:      #0a0f0e;
+  --border:        rgba(10, 15, 14, 0.075);
+  --border-strong: rgba(10, 15, 14, 0.14);
 
-  --primitive-emerald-700: #047857;
-  --primitive-emerald-600: #059669;
-  --primitive-emerald-50:  #ecfdf5;
+  --text:          #0a0f0e;
+  --text-body:     rgba(10, 15, 14, 0.72);
+  --text-muted:    rgba(10, 15, 14, 0.48);
+  --text-subtle:   rgba(10, 15, 14, 0.32);
 
-  --primitive-amber-700:   #b45309;
-  --primitive-amber-600:   #d97706;
-  --primitive-amber-50:    #fffbeb;
+  --success:       #0f5c4d;
+  --warning:       #b45309;
+  --danger:        #b91c1c;
 
-  --primitive-red-700:     #b91c1c;
-  --primitive-red-600:     #dc2626;
-  --primitive-red-50:      #fef2f2;
+  /* Raios consistentes */
+  --radius-input:  14px;
+  --radius-card:   24px;
+  --radius-modal:  28px;
+  --radius-pill:   9999px;
 
-  --color-primary:          var(--primitive-slate-900);
-  --color-accent:           var(--primitive-sky-700);
-  --color-accent-hover:     var(--primitive-sky-800);
-  --color-background:       var(--primitive-slate-50);
-  --color-foreground:       var(--primitive-slate-900);
-  --color-card:             var(--primitive-white);
-  --color-border:           var(--primitive-slate-200);
-  --color-ring:             var(--primitive-sky-700);
+  /* Tipografia */
+  --font-display:  'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body:     'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
-  font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  color: var(--color-foreground);
-  background-color: var(--color-background);
+  /* Curvas de movimento */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+  font-family: var(--font-body);
+  color: var(--text);
+  background-color: var(--bg);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Números tabulares para valores financeiros, CPFs, datas e códigos de CR */
+.font-display,
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+/* Kickers executivos */
+.kicker {
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--brand-700);
+}
+
+/* Números tabulares sempre alinhados */
 .tabular-nums,
 table td,
 table th,
@@ -61,56 +84,205 @@ table th,
   font-variant-numeric: tabular-nums;
 }
 
-/* Cantos sóbrios e retos (4px a 6px), sem bordas redondas exageradas */
-.rounded {
-  border-radius: 0.25rem !important; /* 4px */
-}
-.rounded-md,
-.rounded-lg,
-.rounded-xl {
-  border-radius: 0.375rem !important; /* 6px */
-}
-
-/* Remove faixas laterais grossas e excesso de caixa alta */
-.border-l-4 {
-  border-left-width: 1px !important;
-  border-left-color: var(--primitive-slate-200) !important;
+/* Superfície editorial de alto padrão com sombra ambiente em camadas */
+.surface-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow:
+    0 1px 2px rgba(10, 15, 14, 0.03),
+    0 18px 42px -22px rgba(10, 15, 14, 0.11);
 }
 
-.uppercase {
-  text-transform: none !important;
-  letter-spacing: -0.01em !important;
+/* Filete esmeralda sutil */
+.brand-hairline {
+  background: linear-gradient(90deg, transparent, rgba(15, 92, 77, 0.50), transparent);
+  height: 1.5px;
 }
 
-/* Tabelas com espaçamento limpo */
+/* Botões principais em pílula Obsidian com seta › */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #17211f 0%, #0a0f0e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-weight: 600;
+  box-shadow: 0 10px 24px -12px rgba(10, 15, 14, 0.55);
+  transition:
+    filter 180ms ease,
+    gap 220ms var(--ease-editorial),
+    transform 140ms var(--ease-editorial),
+    box-shadow 200ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.14);
+  gap: 13px;
+  box-shadow: 0 16px 32px -14px rgba(10, 15, 14, 0.65);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Botão de destaque na cor da marca — Imperial Emerald */
+.btn-primary-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, #15705e 0%, #0f5c4d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-weight: 600;
+  box-shadow: 0 10px 26px -12px rgba(15, 92, 77, 0.58);
+  transition:
+    filter 180ms ease,
+    gap 220ms var(--ease-editorial),
+    transform 140ms var(--ease-editorial),
+    box-shadow 180ms ease;
+}
+
+.btn-primary-brand:hover:not(:disabled) {
+  filter: brightness(1.07);
+  gap: 13px;
+  box-shadow: 0 14px 32px -12px rgba(15, 92, 77, 0.68);
+}
+
+.btn-primary-brand:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(10, 15, 14, 0.03);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 140ms var(--ease-editorial),
+    box-shadow 160ms ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #ffffff;
+  border-color: rgba(15, 92, 77, 0.38);
+  box-shadow: 0 8px 20px -12px rgba(10, 15, 14, 0.16);
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Tabelas com cabeçalho editorial */
 table th {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #64748b;
-  padding-top: 0.875rem !important;
-  padding-bottom: 0.875rem !important;
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  padding-top: 0.95rem !important;
+  padding-bottom: 0.95rem !important;
 }
 
 table td {
-  padding-top: 0.875rem !important;
-  padding-bottom: 0.875rem !important;
+  padding-top: 1rem !important;
+  padding-bottom: 1rem !important;
 }
 
-button,
-a {
-  transition: background-color 150ms ease,
-              border-color 150ms ease,
-              color 150ms ease;
+/* Animações de entrada editorial */
+@keyframes fadeUpEditorial {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
+@keyframes modalSpringIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-reveal {
+  animation: fadeUpEditorial 440ms var(--ease-editorial) both;
+}
+
+.animate-reveal-1 {
+  animation: fadeUpEditorial 440ms var(--ease-editorial) 50ms both;
+}
+
+.animate-reveal-2 {
+  animation: fadeUpEditorial 440ms var(--ease-editorial) 100ms both;
+}
+
+.animate-reveal-3 {
+  animation: fadeUpEditorial 440ms var(--ease-editorial) 150ms both;
+}
+
+.animate-modal-in {
+  animation: modalSpringIn 280ms var(--ease-editorial) both;
+}
+
+.animate-backdrop-in {
+  animation: backdropFadeIn 180ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-reveal,
+  .animate-reveal-1,
+  .animate-reveal-2,
+  .animate-reveal-3 {
+    animation-duration: 180ms;
+    animation-delay: 0ms;
+  }
+}
+
+/* Acessibilidade de foco */
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-select:focus-visible {
-  outline: 2px solid var(--color-ring);
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--brand-700);
   outline-offset: 2px;
 }
 
+/* Scrollbar discreta */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -119,9 +291,9 @@ select:focus-visible {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--primitive-slate-300);
-  border-radius: 2px;
+  background: rgba(10, 15, 14, 0.16);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--primitive-slate-500);
+  background: rgba(15, 92, 77, 0.45);
 }

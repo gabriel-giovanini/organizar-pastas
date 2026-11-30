@@ -143,7 +143,7 @@ export const UnitsPage: React.FC = () => {
 
           <button
             onClick={() => spreadsheetInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded text-xs font-semibold bg-[#0369A1] text-white hover:bg-[#075985] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded text-xs font-semibold bg-[#0F5C4D] text-white hover:bg-[#0B463B] transition-colors cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>Importar Planilha (CSV/XLSX)</span>
@@ -164,7 +164,7 @@ export const UnitsPage: React.FC = () => {
           onClick={() => setActiveTab('employees')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'employees'
-              ? 'bg-[#0F172A] text-white'
+              ? 'bg-[#0A0F0E] text-white'
               : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
           }`}
         >
@@ -176,7 +176,7 @@ export const UnitsPage: React.FC = () => {
           onClick={() => setActiveTab('crs')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'crs'
-              ? 'bg-[#0F172A] text-white'
+              ? 'bg-[#0A0F0E] text-white'
               : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
           }`}
         >
@@ -188,7 +188,7 @@ export const UnitsPage: React.FC = () => {
           onClick={() => setActiveTab('regions')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'regions'
-              ? 'bg-[#0F172A] text-white'
+              ? 'bg-[#0A0F0E] text-white'
               : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
           }`}
         >
@@ -200,7 +200,7 @@ export const UnitsPage: React.FC = () => {
           onClick={() => setActiveTab('overrides')}
           className={`flex items-center gap-2 px-3.5 py-2 rounded text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'overrides'
-              ? 'bg-[#0F172A] text-white'
+              ? 'bg-[#0A0F0E] text-white'
               : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
           }`}
         >
@@ -229,7 +229,7 @@ export const UnitsPage: React.FC = () => {
 
             <button
               onClick={() => setIsNewEmpOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-semibold bg-[#0A0F0E] text-white hover:bg-slate-800 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Incluir Colaborador</span>
@@ -302,7 +302,7 @@ export const UnitsPage: React.FC = () => {
             </h2>
             <button
               onClick={() => setIsNewCrOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-[#0A0F0E] text-white hover:bg-slate-800 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Incluir CR</span>
@@ -338,7 +338,7 @@ export const UnitsPage: React.FC = () => {
             </h2>
             <button
               onClick={() => setIsNewRegionOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-[#0A0F0E] text-white hover:bg-slate-800 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Incluir Regional</span>
@@ -431,7 +431,7 @@ export const UnitsPage: React.FC = () => {
               </button>
               <button
                 onClick={handleCreateRegion}
-                className="px-4 py-1.5 rounded text-xs font-semibold bg-[#0F172A] text-white cursor-pointer"
+                className="px-4 py-1.5 rounded text-xs font-semibold bg-[#0A0F0E] text-white cursor-pointer"
               >
                 Confirmar
               </button>
@@ -490,7 +490,7 @@ export const UnitsPage: React.FC = () => {
               </button>
               <button
                 onClick={handleCreateCr}
-                className="px-4 py-1.5 rounded text-xs font-semibold bg-[#0F172A] text-white cursor-pointer"
+                className="px-4 py-1.5 rounded text-xs font-semibold bg-[#0A0F0E] text-white cursor-pointer"
               >
                 Salvar CR
               </button>
@@ -549,7 +549,7 @@ export const UnitsPage: React.FC = () => {
               </button>
               <button
                 onClick={handleCreateEmp}
-                className="px-4 py-1.5 rounded text-xs font-semibold bg-[#0F172A] text-white cursor-pointer"
+                className="px-4 py-1.5 rounded text-xs font-semibold bg-[#0A0F0E] text-white cursor-pointer"
               >
                 Salvar
               </button>

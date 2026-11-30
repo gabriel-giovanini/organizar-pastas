@@ -467,3 +467,39 @@ export function getSpreadsheetsSummary() {
   };
 }
 
+export function deleteSpreadsheets(kind?: SpreadsheetKind, actor = 'operador') {
+  const rows = (
+    kind
+      ? db.prepare('SELECT id, kind, filename, storage_path FROM spreadsheet_files WHERE kind = ?').all(kind)
+      : db.prepare('SELECT id, kind, filename, storage_path FROM spreadsheet_files').all()
+  ) as Array<{ id: number; kind: string; filename: string; storage_path: string | null }>;
+
+  tx(() => {
+    if (!kind || kind === 'dados_colab') {
+      db.prepare('DELETE FROM colab_registry').run();
+      db.prepare("DELETE FROM spreadsheet_files WHERE kind = 'dados_colab'").run();
+    }
+    if (!kind || kind === 'matriz_auditoria') {
+      db.prepare('DELETE FROM matriz_crs').run();
+      db.prepare("DELETE FROM spreadsheet_files WHERE kind = 'matriz_auditoria'").run();
+    }
+    audit(actor, 'spreadsheets.delete', {
+      kind: kind || 'all',
+      deletedFiles: rows.map((r) => r.filename),
+    });
+  });
+
+  for (const r of rows) {
+    if (r.storage_path) {
+      try {
+        if (fs.existsSync(r.storage_path)) fs.unlinkSync(r.storage_path);
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  invalidateIndex();
+  return getSpreadsheetsSummary();
+}
+

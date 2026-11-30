@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../api/client.js';
+import { SpreadsheetsPanel } from '../components/re/SpreadsheetsPanel.js';
 import { extractFilesFromDropEvent, extractFilesFromInput } from '../utils/folderUpload.js';
 import type { ReSummary, RePage as RePageType } from '../types/index.js';
 
@@ -211,13 +212,14 @@ export const RePage: React.FC = () => {
   return (
     <div className="space-y-7 max-w-[1360px] mx-auto pb-12">
       {/* Cabeçalho da Etapa 1 */}
-      <div className="bg-white rounded-xl border border-slate-200/90 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="animate-reveal flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-            Processamento do RE
+          <span className="kicker block mb-2">Etapa RE & Planilhas</span>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-[-0.03em] leading-tight">
+            Arquivo RE e Planilhas Mestras
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Cruza os colaboradores do RE com os Arquivos-Base e unifica CRs multipágina em um único PDF.
+          <p className="text-sm text-slate-600 mt-1.5">
+            Suba as planilhas (Dados Colab e Matriz) e o PDF do RE para cruzar colaboradores e separar automaticamente os CRs com Encargos = SIM.
           </p>
         </div>
 
@@ -225,24 +227,29 @@ export const RePage: React.FC = () => {
           {summary && summary.totalFiles > 0 && (
             <button
               onClick={handleReconcile}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="btn-secondary px-4 py-2.5 text-xs cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5 text-slate-500" />
-              <span>Recruzar com Bases</span>
+              <span>Recruzar RE</span>
             </button>
           )}
           <button
             onClick={() => navigate('/arquivos-referencia')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#0369A1] text-white hover:bg-[#075985] transition-colors cursor-pointer"
+            className="btn-primary-brand px-5 py-2.5 text-xs cursor-pointer"
           >
-            <span>Avançar para Bases e Planilhas</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>Avançar para Arquivos-Base</span>
+            <span aria-hidden="true" className="text-sm leading-none opacity-80">›</span>
           </button>
         </div>
       </div>
 
+      {/* Planilhas Mestras (.xlsx) ligadas ao RE */}
+      <div className="animate-reveal-1">
+        <SpreadsheetsPanel onUpdated={loadSummary} />
+      </div>
+
       {/* Área Limpa de Envio do RE */}
-      <div className="bg-white rounded-xl border border-slate-200/90 p-6">
+      <div className="animate-reveal-2 surface-card p-6">
         <div
           onClick={() => !uploading && fileInputRef.current?.click()}
           onDragOver={(e) => e.preventDefault()}
@@ -252,7 +259,7 @@ export const RePage: React.FC = () => {
             const list = await extractFilesFromDropEvent(e.dataTransfer, ['.pdf', '.zip']);
             handleFilesSelected(list);
           }}
-          className="border-2 border-dashed border-slate-200 hover:border-[#0369A1] rounded-xl p-8 text-center bg-slate-50/40 hover:bg-slate-50 transition-colors cursor-pointer"
+          className="border-2 border-dashed border-slate-200 hover:border-[#0F5C4D] rounded-xl p-8 text-center bg-slate-50/40 hover:bg-slate-50 transition-colors cursor-pointer"
         >
           <UploadCloud className="w-8 h-8 text-slate-400 mx-auto mb-2.5" />
           <div className="text-sm font-semibold text-slate-900">
@@ -272,7 +279,7 @@ export const RePage: React.FC = () => {
                 e.stopPropagation();
                 fileInputRef.current?.click();
               }}
-              className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 cursor-pointer"
+              className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#0A0F0E] text-white hover:bg-slate-800 cursor-pointer"
             >
               Selecionar PDF ou ZIP
             </button>
@@ -360,7 +367,7 @@ export const RePage: React.FC = () => {
                 key={f.id}
                 className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded bg-slate-50 border border-slate-200 text-xs"
               >
-                <FileStack className="w-3.5 h-3.5 text-[#0369A1]" />
+                <FileStack className="w-3.5 h-3.5 text-[#0F5C4D]" />
                 <span className="font-mono font-semibold text-slate-900">{f.filename}</span>
                 <span className="text-slate-500 tabular-nums">({f.total_pages} pág.)</span>
                 <button
@@ -383,7 +390,7 @@ export const RePage: React.FC = () => {
             <button
               onClick={() => setActiveTab('crs')}
               className={`px-3 py-1.5 rounded text-xs font-semibold cursor-pointer ${
-                activeTab === 'crs' ? 'bg-[#0F172A] text-white' : 'text-slate-600 hover:text-slate-900'
+                activeTab === 'crs' ? 'bg-[#0A0F0E] text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               CRs Ativos nas Bases ({summary?.crs.length ?? 0})
@@ -391,7 +398,7 @@ export const RePage: React.FC = () => {
             <button
               onClick={() => setActiveTab('pages')}
               className={`px-3 py-1.5 rounded text-xs font-semibold cursor-pointer ${
-                activeTab === 'pages' ? 'bg-[#0F172A] text-white' : 'text-slate-600 hover:text-slate-900'
+                activeTab === 'pages' ? 'bg-[#0A0F0E] text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               REs Vinculados ({matchedPagesCount})
@@ -491,7 +498,7 @@ export const RePage: React.FC = () => {
                                 name: `RE_CR.${cr.code}.pdf`,
                               })
                             }
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-semibold text-[#0369A1] hover:bg-slate-100 border border-transparent hover:border-slate-200 cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-semibold text-[#0F5C4D] hover:bg-slate-100 border border-transparent hover:border-slate-200 cursor-pointer"
                           >
                             <Eye className="w-3.5 h-3.5" />
                             <span>Abrir PDF</span>
@@ -596,7 +603,7 @@ export const RePage: React.FC = () => {
                           )}
                           <button
                             onClick={() => openEditModal(p)}
-                            className="px-2.5 py-1 rounded text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 cursor-pointer"
+                            className="px-2.5 py-1 rounded text-xs font-semibold bg-[#0A0F0E] text-white hover:bg-slate-800 cursor-pointer"
                           >
                             {p.status === 'identificado' ? 'Editar CR' : 'Ativar Manualmente'}
                           </button>
@@ -697,7 +704,7 @@ export const RePage: React.FC = () => {
               <button
                 disabled={!editCrCode.trim() || !editRegion.trim() || savingPage}
                 onClick={handleSaveManualPage}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded text-xs font-semibold bg-[#0369A1] text-white hover:bg-[#075985] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded text-xs font-semibold bg-[#0F5C4D] text-white hover:bg-[#0B463B] cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Confirmar CR e Gerar RE_CR.{editCrCode.trim() || 'XXXX'}.pdf</span>

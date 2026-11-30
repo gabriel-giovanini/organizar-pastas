@@ -363,13 +363,14 @@ export const ReferencesPage: React.FC = () => {
   return (
     <div className="space-y-7 max-w-[1360px] mx-auto pb-12">
       {/* Cabeçalho */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200/90">
+      <div className="animate-reveal flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-            Planilhas da Folha e Arquivos-Base
+          <span className="kicker block mb-2">Comprovantes de Pagamento</span>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-[-0.03em] leading-tight">
+            Arquivos-Base por Regional
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Planilhas mensais (Dados Colab e Matriz) e PDFs de Relação Bancária por regional.
+          <p className="text-sm text-slate-600 mt-1.5">
+            PDFs de Relação Bancária que definem exatamente quais CRs recebem comprovantes de pagamento no mês.
           </p>
         </div>
 
@@ -377,7 +378,7 @@ export const ReferencesPage: React.FC = () => {
           <button
             onClick={handleSync}
             disabled={syncing || files.length === 0}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
+            className="btn-secondary px-4 py-2.5 text-xs cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${syncing ? 'animate-spin' : ''}`} />
             <span>Reprocessar Bases</span>
@@ -386,91 +387,12 @@ export const ReferencesPage: React.FC = () => {
           {files.length > 0 && (
             <button
               onClick={() => navigate('/novo-processamento')}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#0369A1] text-white hover:bg-[#075985] transition-colors cursor-pointer"
+              className="btn-primary-brand px-5 py-2.5 text-xs cursor-pointer"
             >
               <span>Avançar para Comprovantes</span>
-              <ArrowRight className="w-4 h-4" />
+              <span aria-hidden="true" className="text-sm leading-none opacity-80">›</span>
             </button>
           )}
-        </div>
-      </div>
-
-      {/* Painel das Planilhas Mestras (Dados Colab SAPORE & Matriz de Auditoria Documental) */}
-      <div className="bg-white rounded-xl border border-slate-200/90 p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-slate-900">
-              Planilhas Mestras do Mês (.xlsx)
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Dados Colab SAPORE e Matriz de Auditoria Documental para enriquecimento de nomes e filtro de CRs ativos.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleOpenMatrizModal}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
-              <Eye className="w-3.5 h-3.5 text-[#0369A1]" />
-              <span>Ver Matriz ({spreadsheets?.matriz?.totalCrs ?? 0} CRs)</span>
-            </button>
-            <button
-              type="button"
-              disabled={uploadingSheet}
-              onClick={() => sheetInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 cursor-pointer"
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>{uploadingSheet ? 'Atualizando...' : 'Subir Planilhas (.xlsx)'}</span>
-            </button>
-            <input
-              ref={sheetInputRef}
-              type="file"
-              multiple
-              accept=".xlsx,.xls"
-              className="hidden"
-              onChange={handleUploadSpreadsheetChange}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 tabular-nums">
-          {/* Card 1: Dados Colab SAPORE */}
-          <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 flex items-start justify-between gap-3">
-            <div className="space-y-1">
-              <div className="text-xs font-semibold text-slate-700">
-                Dados Colab (Folha)
-              </div>
-              <div className="text-xs font-mono font-medium text-slate-800">
-                {spreadsheets?.files.find((f) => f.kind === 'dados_colab')?.filename || 'Nenhum arquivo carregado'}
-              </div>
-              <div className="text-xs text-slate-500">
-                <strong>{(spreadsheets?.dadosColab?.totalEmployees ?? 0).toLocaleString('pt-BR')}</strong> colaboradores em{' '}
-                <strong>{(spreadsheets?.dadosColab?.totalCrs ?? 0).toLocaleString('pt-BR')}</strong> CRs
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Matriz de Auditoria Documental */}
-          <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 flex items-start justify-between gap-3">
-            <div className="space-y-1">
-              <div className="text-xs font-semibold text-slate-700">
-                Matriz de Auditoria Documental
-              </div>
-              <div className="text-xs font-mono font-medium text-slate-800">
-                {spreadsheets?.files.find((f) => f.kind === 'matriz_auditoria')?.filename || 'Nenhum arquivo carregado'}
-              </div>
-              <div className="text-xs text-slate-500">
-                <strong>{(spreadsheets?.matriz?.totalCrs ?? 0).toLocaleString('pt-BR')}</strong> CRs ·{' '}
-                <strong className="text-emerald-700">
-                  {(spreadsheets?.matriz?.solicitaComprovantes ?? 0).toLocaleString('pt-BR')}
-                </strong>{' '}
-                solicitam comprovantes
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -498,7 +420,7 @@ export const ReferencesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => uploadInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded text-xs font-semibold bg-[#0A0F0E] text-white hover:bg-slate-800 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Selecionar PDFs de Base</span>
@@ -542,7 +464,7 @@ export const ReferencesPage: React.FC = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {staged.map((item, idx) => (
-                    <tr key={idx} className="bg-sky-50/20">
+                    <tr key={idx} className="bg-[#EEF7F5]/20">
                       <td className="py-2.5 px-3 font-mono font-semibold text-slate-900">
                         {item.file.name}{' '}
                         <span className="text-slate-400 font-normal">
@@ -621,7 +543,7 @@ export const ReferencesPage: React.FC = () => {
                 type="button"
                 disabled={uploading}
                 onClick={handleUploadStaged}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded text-xs font-semibold bg-[#0369A1] text-white hover:bg-[#075985] cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded text-xs font-semibold bg-[#0F5C4D] text-white hover:bg-[#0B463B] cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5" />
                 <span>
@@ -637,7 +559,7 @@ export const ReferencesPage: React.FC = () => {
             onClick={() => uploadInputRef.current?.click()}
             onDragOver={(e) => e.preventDefault()}
             onDrop={handleDropBases}
-            className="border border-dashed border-slate-300 hover:border-[#0369A1] rounded p-5 text-center bg-slate-50/40 hover:bg-slate-50 cursor-pointer transition-colors"
+            className="border border-dashed border-slate-300 hover:border-[#0F5C4D] rounded p-5 text-center bg-slate-50/40 hover:bg-slate-50 cursor-pointer transition-colors"
           >
             <p className="text-xs font-semibold text-slate-700">
               Clique ou arraste PDFs ou uma pasta inteira com subpastas de Arquivos-Base (MENSAL, 1ª/2ª JANELA, ADIANTAMENTO, FÉRIAS, 13º)
@@ -701,7 +623,7 @@ export const ReferencesPage: React.FC = () => {
 
       {/* Resumo Técnico da Base */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 tabular-nums">
-        <div className="bg-white rounded border border-slate-200 border-l-4 border-l-[#0369A1] p-4 flex items-center justify-between">
+        <div className="bg-white rounded border border-slate-200 border-l-4 border-l-[#0F5C4D] p-4 flex items-center justify-between">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
               Arquivos-Base Carregados
@@ -804,7 +726,7 @@ export const ReferencesPage: React.FC = () => {
                       <select
                         value={f.modalidade || 'MENSAL'}
                         onChange={(e) => handleUpdateClassification(f.id, { modalidade: e.target.value })}
-                        className="px-2.5 py-1 bg-white border border-slate-300 rounded text-xs font-bold text-[#0369A1] cursor-pointer"
+                        className="px-2.5 py-1 bg-white border border-slate-300 rounded text-xs font-bold text-[#0F5C4D] cursor-pointer"
                       >
                         {MODALIDADES.map((m) => (
                           <option key={m} value={m}>
@@ -869,7 +791,7 @@ export const ReferencesPage: React.FC = () => {
           <div className="relative w-full max-w-5xl bg-white rounded shadow-xl flex flex-col overflow-hidden border border-slate-300 max-h-[88vh]">
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
               <div className="flex items-center gap-2.5">
-                <Table2 className="w-4 h-4 text-[#0369A1]" />
+                <Table2 className="w-4 h-4 text-[#0F5C4D]" />
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
                     Matriz de Auditoria Documental — CRs que Solicitam vs Não Solicitam Comprovantes
@@ -893,7 +815,7 @@ export const ReferencesPage: React.FC = () => {
                   onClick={() => setMatrizFilterSolicita('todos')}
                   className={`px-3 py-1 rounded text-xs font-semibold cursor-pointer ${
                     matrizFilterSolicita === 'todos'
-                      ? 'bg-[#0F172A] text-white'
+                      ? 'bg-[#0A0F0E] text-white'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >

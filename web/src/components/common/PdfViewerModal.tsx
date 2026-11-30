@@ -41,7 +41,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({ docId, filename,
             <a
               href={pdfUrl}
               download={filename}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-[#0A0F0E] text-white hover:bg-slate-800 transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Baixar PDF</span>

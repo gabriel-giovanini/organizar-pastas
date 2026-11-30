@@ -161,7 +161,7 @@ export const UploadPage: React.FC = () => {
           </div>
           <button
             onClick={() => navigate('/arquivos-referencia')}
-            className="px-3.5 py-2 rounded text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 shrink-0 cursor-pointer flex items-center gap-1.5"
+            className="px-3.5 py-2 rounded text-xs font-semibold bg-[#0A0F0E] text-white hover:bg-slate-800 shrink-0 cursor-pointer flex items-center gap-1.5"
           >
             <span>Ir para Arquivos-Base</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -170,23 +170,24 @@ export const UploadPage: React.FC = () => {
       )}
 
       {/* Cabeçalho */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200/90">
+      <div className="animate-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+          <span className="kicker block mb-2">Processamento</span>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-[-0.03em] leading-tight">
             Comprovantes Bancários
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-slate-600 mt-1.5">
             Envie PDFs, arquivos ZIP ou uma pasta inteira para conciliação por CPF, nome e modalidade.
           </p>
         </div>
 
         {/* Seletor de Cadência Operacional */}
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border border-slate-200 text-xs shrink-0">
+        <div className="flex items-center gap-1 bg-white p-1.5 rounded-full border border-slate-900/[0.09] text-xs shrink-0">
           <button
             type="button"
             onClick={() => setIsPresentationMode(false)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
-              !isPresentationMode ? 'bg-[#0F172A] text-white' : 'text-slate-600 hover:text-slate-900'
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold transition-all cursor-pointer ${
+              !isPresentationMode ? 'bg-[#0A0F0E] text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <Zap className="w-3.5 h-3.5" />
@@ -195,8 +196,8 @@ export const UploadPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsPresentationMode(true)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md font-semibold transition-colors cursor-pointer ${
-              isPresentationMode ? 'bg-[#0F172A] text-white' : 'text-slate-600 hover:text-slate-900'
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-semibold transition-all cursor-pointer ${
+              isPresentationMode ? 'bg-[#0A0F0E] text-white' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <Eye className="w-3.5 h-3.5" />
@@ -212,7 +213,7 @@ export const UploadPage: React.FC = () => {
             <div
               onDrop={handleDrop}
               onDragOver={(e) => e.preventDefault()}
-              className="border-2 border-dashed border-slate-300 hover:border-[#0369A1] bg-white hover:bg-slate-50/70 rounded p-8 sm:p-10 text-center transition-colors cursor-pointer flex flex-col items-center justify-center min-h-[340px]"
+              className="border-2 border-dashed border-slate-300 hover:border-[#0F5C4D] bg-white hover:bg-slate-50/70 rounded p-8 sm:p-10 text-center transition-colors cursor-pointer flex flex-col items-center justify-center min-h-[340px]"
               onClick={() => fileInputRef.current?.click()}
             >
               <div className="w-12 h-12 rounded bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center mb-3">
@@ -254,7 +255,7 @@ export const UploadPage: React.FC = () => {
                     e.stopPropagation();
                     folderInputRef.current?.click();
                   }}
-                  className="px-3.5 py-2 rounded text-xs font-semibold bg-[#0369A1] text-white hover:bg-[#075985] flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-2 rounded text-xs font-semibold bg-[#0F5C4D] text-white hover:bg-[#0B463B] flex items-center gap-1.5 cursor-pointer"
                 >
                   <FolderUp className="w-3.5 h-3.5" />
                   <span>Carregar Pasta Inteira</span>
@@ -262,7 +263,7 @@ export const UploadPage: React.FC = () => {
               </div>
 
               {selectedFiles.length > 0 && (
-                <div className="mt-5 px-4 py-2 rounded bg-sky-50 border border-sky-200 text-xs text-sky-950 font-semibold flex items-center gap-3">
+                <div className="mt-5 px-4 py-2 rounded bg-[#EEF7F5] border border-[#0F5C4D]/25 text-xs text-sky-950 font-semibold flex items-center gap-3">
                   <span>
                     {pdfCount > 0 ? `${pdfCount.toLocaleString('pt-BR')} PDF(s)` : ''}
                     {pdfCount > 0 && zipCount > 0 ? ' + ' : ''}
@@ -360,7 +361,7 @@ export const UploadPage: React.FC = () => {
                 onClick={startProcessing}
                 className={`w-full py-2.5 rounded text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
                   selectedFiles.length > 0 && !uploading
-                    ? 'bg-[#0F172A] hover:bg-slate-800 text-white cursor-pointer'
+                    ? 'bg-[#0A0F0E] hover:bg-slate-800 text-white cursor-pointer'
                     : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                 }`}
               >
@@ -401,11 +402,12 @@ export const UploadPage: React.FC = () => {
                 </button>
                 {isFinished && (
                   <button
-                    onClick={() => navigate('/documentos-organizados')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-semibold bg-[#0369A1] text-white hover:bg-[#075985] transition-colors cursor-pointer"
+                    onClick={() => navigate('/revisao-manual')}
+                    className="btn-primary-brand px-4 py-2 text-xs cursor-pointer"
                   >
-                    <FolderCheck className="w-3.5 h-3.5" />
-                    <span>Avançar para Etapa 4 (Estrutura Final)</span>
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    <span>Avançar para Revisão</span>
+                    <span aria-hidden="true" className="text-sm leading-none opacity-80">›</span>
                   </button>
                 )}
               </div>
@@ -421,11 +423,36 @@ export const UploadPage: React.FC = () => {
               </div>
               <div className="h-2.5 w-full bg-slate-100 rounded overflow-hidden border border-slate-200">
                 <div
-                  className="h-full bg-[#0369A1] transition-all duration-200"
+                  className="h-full bg-[#0F5C4D] transition-all duration-200"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
             </div>
+
+            {/* Aviso claro quando houver duplicados bloqueados */}
+            {counts.duplicates > 0 && (
+              <div className="p-3.5 rounded-[14px] bg-amber-50 border border-amber-300/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-950">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <div>
+                    <strong className="block">
+                      {counts.duplicates.toLocaleString('pt-BR')} comprovante(s) idêntico(s) bloqueado(s) como duplicados
+                    </strong>
+                    <span>
+                      Estes arquivos já foram enviados anteriormente (neste ou em outro lote) e{' '}
+                      <strong>não foram contabilizados</strong> nos conciliados nem adicionados nas pastas finais.
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/revisao-manual')}
+                  className="btn-secondary px-3.5 py-1.5 text-xs shrink-0 cursor-pointer"
+                >
+                  Ver Duplicados
+                </button>
+              </div>
+            )}
 
             {/* Contadores Principais e por Modalidade */}
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 pt-1 tabular-nums">
@@ -433,11 +460,11 @@ export const UploadPage: React.FC = () => {
                 <span className="text-[10px] font-semibold text-slate-600 uppercase block">Classificados</span>
                 <div className="text-base font-bold text-slate-900 mt-0.5">{counts.organized}</div>
               </div>
-              <div className="p-2.5 bg-slate-50 border border-slate-200 border-l-4 border-l-sky-700 rounded">
+              <div className="p-2.5 bg-slate-50 border border-slate-200 border-l-4 border-l-[#0F5C4D] rounded">
                 <span className="text-[10px] font-semibold text-slate-600 uppercase block">MENSAL</span>
                 <div className="text-base font-bold text-slate-900 mt-0.5">{counts.mensal || 0}</div>
               </div>
-              <div className="p-2.5 bg-slate-50 border border-slate-200 border-l-4 border-l-indigo-700 rounded">
+              <div className="p-2.5 bg-slate-50 border border-slate-200 border-l-4 border-l-[#0A0F0E] rounded">
                 <span className="text-[10px] font-semibold text-slate-600 uppercase block">ADIANTAMENTO</span>
                 <div className="text-base font-bold text-slate-900 mt-0.5">{counts.adiantamento || 0}</div>
               </div>
@@ -445,7 +472,7 @@ export const UploadPage: React.FC = () => {
                 <span className="text-[10px] font-semibold text-slate-600 uppercase block">FÉRIAS</span>
                 <div className="text-base font-bold text-slate-900 mt-0.5">{counts.ferias || 0}</div>
               </div>
-              <div className="p-2.5 bg-slate-50 border border-slate-200 border-l-4 border-l-purple-700 rounded">
+              <div className="p-2.5 bg-slate-50 border border-slate-200 border-l-4 border-l-[#499789] rounded">
                 <span className="text-[10px] font-semibold text-slate-600 uppercase block">13º SALÁRIO</span>
                 <div className="text-base font-bold text-slate-900 mt-0.5">{counts.decimoTerceiro || 0}</div>
               </div>
@@ -471,7 +498,7 @@ export const UploadPage: React.FC = () => {
             <div className="bg-white rounded border border-slate-200 flex flex-col">
               <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                  <span className={`w-2 h-2 rounded-full ${isFinished ? 'bg-emerald-600' : 'bg-[#0369A1]'}`} />
+                  <span className={`w-2 h-2 rounded-full ${isFinished ? 'bg-emerald-600' : 'bg-[#0F5C4D]'}`} />
                   Fila de Extração de Texto
                 </h3>
                 <span className="text-[11px] text-slate-500 font-mono">Parser PDF + OCR</span>
@@ -491,7 +518,7 @@ export const UploadPage: React.FC = () => {
                             {curr.original_name}
                           </span>
                         </div>
-                        <span className="text-[11px] font-mono text-[#0369A1] shrink-0">Processando...</span>
+                        <span className="text-[11px] font-mono text-[#0F5C4D] shrink-0">Processando...</span>
                       </div>
                     ))}
                   </div>

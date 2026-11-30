@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import {
   Folder,
   FolderOpen,
@@ -11,7 +12,8 @@ import {
   FileText,
   Download,
   FileCheck2,
-  Layers
+  Layers,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { StatusBadge } from '../components/common/Badge.js';
@@ -21,6 +23,9 @@ import type { TreeData, DocumentItem, RePage, ReferenceFile } from '../types/ind
 type TreeCrItem = TreeData['regions'][number]['crs'][number];
 
 export const OrganizedPage: React.FC = () => {
+  const outletCtx = useOutletContext<
+    { selectedAno?: string; selectedMes?: string; openExportModal?: () => void } | undefined
+  >();
   const [tree, setTree] = useState<TreeData | null>(null);
   const [rePages, setRePages] = useState<RePage[]>([]);
   const [references, setReferences] = useState<ReferenceFile[]>([]);
@@ -95,35 +100,118 @@ export const OrganizedPage: React.FC = () => {
       )
     : [];
 
+  const activeMes = outletCtx?.selectedMes || tree?.competenciaMes || 'OUTUBRO';
+  const activeAno =
+    outletCtx?.selectedAno || localStorage.getItem('smartdocs_competencia_ano') || '2026';
+
+  const totalRegions = tree?.regions?.length || 0;
+  const totalCrs = tree?.regions?.reduce((acc, r) => acc + r.crs.length, 0) || 0;
+  const totalDocs = tree?.regions?.reduce((acc, r) => acc + r.docs, 0) || 0;
+  const totalRes = rePages.filter((p) => p.status === 'identificado').length;
+
+  const fullMonthZipUrl = api.getExportUrl({
+    scope: 'completo',
+    competenciaMes: activeMes,
+    naming: 'padronizado',
+  });
+
   return (
-    <div className="space-y-5 max-w-7xl mx-auto pb-10">
+    <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* Cabeçalho e Filtro */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-xl border border-slate-200/90">
+      <div className="animate-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-            Pastas Finais por Regional e CR
+          <span className="kicker block mb-2">Etapa Final · Entrega do Mês</span>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-[-0.03em] leading-tight">
+            Pastas Finais e Download
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Inspeção da estrutura organizada para a competência {tree?.competenciaMes || 'OUTUBRO'}.
+          <p className="text-sm text-slate-600 mt-1.5">
+            Confira as pastas organizadas e baixe o pacote completo da competência {activeMes} / {activeAno}.
           </p>
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        <div className="relative w-full sm:w-80">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Filtrar por favorecido, CPF ou valor..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-300 rounded text-xs font-medium text-slate-900"
+            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-900/[0.12] rounded-[14px] text-xs font-medium text-slate-900 placeholder:text-slate-400"
           />
         </div>
       </div>
 
+      {/* Painel Principal de Fechamento e Download do Mês Completo */}
+      <div className="animate-reveal-1 surface-card overflow-hidden">
+        <div className="brand-hairline w-full" />
+        <div className="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-mono text-xs font-bold text-[#0F5C4D]">
+                SAPORE-{activeAno} / {activeMes}
+              </span>
+              <span className="text-slate-300">·</span>
+              <span className="text-xs text-slate-500">
+                Pastas <strong className="text-slate-700">RES</strong> e{' '}
+                <strong className="text-slate-700">COMPROVANTES</strong> prontas para entrega
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600 tabular-nums pt-1">
+              <span>
+                <strong className="font-display text-sm font-extrabold text-slate-900 mr-1">
+                  {totalRegions}
+                </strong>
+                regionais
+              </span>
+              <span>
+                <strong className="font-display text-sm font-extrabold text-slate-900 mr-1">
+                  {totalCrs.toLocaleString('pt-BR')}
+                </strong>
+                CRs
+              </span>
+              <span>
+                <strong className="font-display text-sm font-extrabold text-slate-900 mr-1">
+                  {totalRes.toLocaleString('pt-BR')}
+                </strong>
+                REs vinculados
+              </span>
+              <span>
+                <strong className="font-display text-sm font-extrabold text-emerald-700 mr-1">
+                  {totalDocs.toLocaleString('pt-BR')}
+                </strong>
+                comprovantes organizados
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            {outletCtx?.openExportModal && (
+              <button
+                type="button"
+                onClick={outletCtx.openExportModal}
+                className="btn-secondary px-4 py-2.5 text-xs cursor-pointer"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-slate-600" />
+                <span>Personalizar Exportação</span>
+              </button>
+            )}
+            <a
+              href={fullMonthZipUrl}
+              className="btn-primary-brand px-6 py-3 text-xs"
+            >
+              <Download className="w-4 h-4" />
+              <span>Baixar Pacote Completo ({activeMes}/{activeAno})</span>
+              <span aria-hidden="true" className="text-sm leading-none opacity-80">›</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
       {/* Visão Mestre-Detalhe */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[640px]">
+      <div className="animate-reveal-2 grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[640px]">
         {/* Árvore de Diretórios (4 colunas) */}
-        <div className="lg:col-span-4 bg-white rounded border border-slate-200 flex flex-col">
+        <div className="lg:col-span-4 surface-card flex flex-col overflow-hidden">
           <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Folder className="w-3.5 h-3.5 text-slate-700" />
@@ -179,7 +267,7 @@ export const OrganizedPage: React.FC = () => {
                               onClick={() => handleSelectCr(cr, reg.name, reg.id)}
                               className={`flex items-center justify-between px-2 py-1.5 rounded text-xs cursor-pointer transition-colors ${
                                 isSelected
-                                  ? 'bg-[#0F172A] text-white font-semibold'
+                                  ? 'bg-[#0A0F0E] text-white font-semibold'
                                   : 'hover:bg-slate-100 text-slate-700'
                               }`}
                             >
@@ -255,7 +343,7 @@ export const OrganizedPage: React.FC = () => {
                     </a>
                     <a
                       href={api.getExportUrl({ scope: 'cr', crCode: selectedCr.code })}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-semibold bg-[#0369A1] text-white hover:bg-[#075985] transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded text-xs font-semibold bg-[#0F5C4D] text-white hover:bg-[#0B463B] transition-colors"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Baixar ZIP deste CR</span>
@@ -306,7 +394,7 @@ export const OrganizedPage: React.FC = () => {
                   {/* Card Arquivos-Base da Regional */}
                   <div className="p-3 rounded bg-slate-50 border border-slate-200 flex items-center justify-between">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="p-2 rounded bg-sky-100 text-sky-800">
+                      <div className="p-2 rounded bg-sky-100 text-[#0B463B]">
                         <Layers className="w-4 h-4" />
                       </div>
                       <div className="truncate">
@@ -334,7 +422,7 @@ export const OrganizedPage: React.FC = () => {
                       onClick={() => setSelectedModalidade('')}
                       className={`px-3 py-1.5 rounded text-xs font-semibold border transition-colors cursor-pointer ${
                         selectedModalidade === ''
-                          ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                          ? 'bg-[#0A0F0E] text-white border-[#0A0F0E]'
                           : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                       }`}
                     >
@@ -344,7 +432,7 @@ export const OrganizedPage: React.FC = () => {
                       onClick={() => setSelectedModalidade('MENSAL')}
                       className={`px-3 py-1.5 rounded text-xs font-mono font-semibold border transition-colors cursor-pointer ${
                         selectedModalidade === 'MENSAL'
-                          ? 'bg-[#0369A1] text-white border-[#0369A1]'
+                          ? 'bg-[#0F5C4D] text-white border-[#0F5C4D]'
                           : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                       }`}
                     >
@@ -354,7 +442,7 @@ export const OrganizedPage: React.FC = () => {
                       onClick={() => setSelectedModalidade('ADIANTAMENTO')}
                       className={`px-3 py-1.5 rounded text-xs font-mono font-semibold border transition-colors cursor-pointer ${
                         selectedModalidade === 'ADIANTAMENTO'
-                          ? 'bg-[#0369A1] text-white border-[#0369A1]'
+                          ? 'bg-[#0F5C4D] text-white border-[#0F5C4D]'
                           : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                       }`}
                     >
@@ -364,7 +452,7 @@ export const OrganizedPage: React.FC = () => {
                       onClick={() => setSelectedModalidade('FÉRIAS')}
                       className={`px-3 py-1.5 rounded text-xs font-mono font-semibold border transition-colors cursor-pointer ${
                         selectedModalidade === 'FÉRIAS'
-                          ? 'bg-[#0369A1] text-white border-[#0369A1]'
+                          ? 'bg-[#0F5C4D] text-white border-[#0F5C4D]'
                           : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                       }`}
                     >
@@ -374,7 +462,7 @@ export const OrganizedPage: React.FC = () => {
                       onClick={() => setSelectedModalidade('13o')}
                       className={`px-3 py-1.5 rounded text-xs font-mono font-semibold border transition-colors cursor-pointer ${
                         selectedModalidade === '13o'
-                          ? 'bg-[#0369A1] text-white border-[#0369A1]'
+                          ? 'bg-[#0F5C4D] text-white border-[#0F5C4D]'
                           : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
                       }`}
                     >
@@ -420,7 +508,7 @@ export const OrganizedPage: React.FC = () => {
                           <tr
                             key={doc.id}
                             className={`hover:bg-slate-50 transition-colors cursor-pointer ${
-                              selectedDocDetails?.id === doc.id ? 'bg-sky-50/60' : ''
+                              selectedDocDetails?.id === doc.id ? 'bg-[#EEF7F5]/60' : ''
                             }`}
                             onClick={() => setSelectedDocDetails(doc)}
                           >
@@ -489,7 +577,7 @@ export const OrganizedPage: React.FC = () => {
                             name: selectedDocDetails.standardized_name || selectedDocDetails.original_name
                           })
                         }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold bg-[#0A0F0E] text-white hover:bg-slate-800 transition-colors cursor-pointer"
                       >
                         <FileText className="w-3.5 h-3.5" />
                         <span>Abrir PDF Original</span>
@@ -513,7 +601,7 @@ export const OrganizedPage: React.FC = () => {
                       </div>
                       <div className="p-2.5 bg-slate-50 rounded border border-slate-200">
                         <span className="text-slate-500 block text-[11px]">Modalidade / Pasta</span>
-                        <span className="font-mono font-bold text-[#0369A1] mt-0.5 block">
+                        <span className="font-mono font-bold text-[#0F5C4D] mt-0.5 block">
                           {selectedDocDetails.modalidade || 'MENSAL'}/
                         </span>
                       </div>

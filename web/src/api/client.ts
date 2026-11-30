@@ -389,6 +389,15 @@ class ApiClient {
     return this.request('/spreadsheets/sync-referencias', { method: 'POST' });
   }
 
+  deleteSpreadsheets(
+    kind?: 'dados_colab' | 'matriz_auditoria',
+  ): Promise<{ ok: boolean; summary: SpreadsheetsSummary }> {
+    return this.request(
+      kind ? `/spreadsheets?kind=${encodeURIComponent(kind)}` : '/spreadsheets',
+      { method: 'DELETE' },
+    );
+  }
+
   // Etapa 2: Arquivos de Referência (Bases)
   getReferences(): Promise<{
     files: ReferenceFile[];

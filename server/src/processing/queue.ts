@@ -184,22 +184,42 @@ function handleResult(job: Job, res: WorkerResult) {
 
   const sameHash = db
     .prepare(
-      "SELECT id, original_name FROM documents WHERE batch_id = ? AND sha256 = ? AND id <> ? AND status NOT IN ('na_fila','processando') LIMIT 1",
+      `SELECT d.id, d.original_name, d.batch_id, b.name AS batch_name
+         FROM documents d
+         LEFT JOIN batches b ON b.id = d.batch_id
+        WHERE d.sha256 = ? AND d.id <> ?
+          AND d.status NOT IN ('na_fila','processando','duplicado')
+        LIMIT 1`,
     )
-    .get(job.batchId, sha, job.id) as { id: string; original_name: string } | undefined;
-  const otherBatch = db
-    .prepare("SELECT d.id, b.name FROM documents d JOIN batches b ON b.id = d.batch_id WHERE d.sha256 = ? AND d.batch_id <> ? LIMIT 1")
-    .get(sha, job.batchId) as { id: string; name: string } | undefined;
-  if (otherBatch) notes.push(`Arquivo idêntico já processado anteriormente no lote "${otherBatch.name}".`);
+    .get(sha, job.id) as { id: string; original_name: string; batch_id: string; batch_name: string | null } | undefined;
 
-  let sameContent: { id: string; original_name: string } | undefined;
-  if (!sameHash && favNorm && f.data_credito && f.valor && (f.num_documento || f.comp_banco)) {
-    sameContent = db
-      .prepare(
-        `SELECT id, original_name FROM documents WHERE batch_id = ? AND id <> ? AND favorecido_norm = ? AND data_credito = ? AND valor = ?
-         AND COALESCE(num_documento, comp_banco) = ? AND status NOT IN ('na_fila','processando') LIMIT 1`,
-      )
-      .get(job.batchId, job.id, favNorm, f.data_credito, f.valor, f.num_documento ?? f.comp_banco) as typeof sameContent;
+  let sameContent: { id: string; original_name: string; batch_id: string; batch_name: string | null } | undefined;
+  if (!sameHash && favNorm && f.data_credito && f.valor) {
+    const docNum = f.num_documento ?? f.comp_banco;
+    if (docNum) {
+      sameContent = db
+        .prepare(
+          `SELECT d.id, d.original_name, d.batch_id, b.name AS batch_name
+             FROM documents d
+             LEFT JOIN batches b ON b.id = d.batch_id
+            WHERE d.id <> ? AND d.favorecido_norm = ? AND d.data_credito = ? AND d.valor = ?
+              AND COALESCE(d.num_documento, d.comp_banco) = ?
+              AND d.status NOT IN ('na_fila','processando','duplicado')
+            LIMIT 1`,
+        )
+        .get(job.id, favNorm, f.data_credito, f.valor, docNum) as typeof sameContent;
+    } else {
+      sameContent = db
+        .prepare(
+          `SELECT d.id, d.original_name, d.batch_id, b.name AS batch_name
+             FROM documents d
+             LEFT JOIN batches b ON b.id = d.batch_id
+            WHERE d.id <> ? AND d.favorecido_norm = ? AND d.data_credito = ? AND d.valor = ?
+              AND d.status NOT IN ('na_fila','processando','duplicado')
+            LIMIT 1`,
+        )
+        .get(job.id, favNorm, f.data_credito, f.valor) as typeof sameContent;
+    }
   }
 
   // Realiza o match mesmo em duplicados para exibir a sugestão de CR/Modalidade caso o usuário decida manter o documento
@@ -226,7 +246,8 @@ function handleResult(job: Job, res: WorkerResult) {
     modalidade = match.modalidade;
     employeeId = match.employeeId;
     employeeName = match.employeeName;
-    reason = `Arquivo duplicado (hash SHA-256 idêntico a "${sameHash.original_name}").`;
+    const fromOther = sameHash.batch_id !== job.batchId && sameHash.batch_name ? ` (lote "${sameHash.batch_name}")` : '';
+    reason = `Arquivo duplicado (hash SHA-256 idêntico a "${sameHash.original_name}"${fromOther}).`;
   } else if (sameContent) {
     status = 'duplicado';
     duplicateOf = sameContent.id;
@@ -235,7 +256,8 @@ function handleResult(job: Job, res: WorkerResult) {
     modalidade = match.modalidade;
     employeeId = match.employeeId;
     employeeName = match.employeeName;
-    reason = `Comprovante duplicado: mesmo favorecido, data, valor e nº de documento de "${sameContent.original_name}".`;
+    const fromOther = sameContent.batch_id !== job.batchId && sameContent.batch_name ? ` (lote "${sameContent.batch_name}")` : '';
+    reason = `Comprovante duplicado: mesmo favorecido, data e valor de "${sameContent.original_name}"${fromOther}.`;
   } else if (res.method === 'sem_texto') {
     status = 'revisao';
     reason = res.ocrError

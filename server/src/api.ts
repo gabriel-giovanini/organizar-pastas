@@ -28,6 +28,7 @@ import {
   getSpreadsheetsSummary,
   loadSpreadsheetFile,
   syncSpreadsheetsFromReferencesDir,
+  deleteSpreadsheets,
   type SpreadsheetKind,
 } from './spreadsheets/service.js';
 import { invalidateIndex } from './matching/index.js';
@@ -136,10 +137,13 @@ api.get(
           duplicates: docCounts.duplicado ?? 0,
           errors: docCounts.erro ?? 0,
           byModality: {
-            MENSAL: modCounts.MENSAL ?? 0,
+            MENSAL:
+              (modCounts.MENSAL ?? 0) +
+              (modCounts['MENSAL 1ª JANELA'] ?? 0) +
+              (modCounts['MENSAL 2ª JANELA'] ?? 0),
             ADIANTAMENTO: modCounts.ADIANTAMENTO ?? 0,
-            FÉRIAS: modCounts['FÉRIAS'] ?? 0,
-            '13o': modCounts['13o'] ?? 0,
+            FÉRIAS: (modCounts['FÉRIAS'] ?? 0) + (modCounts['FERIAS'] ?? 0),
+            '13o': (modCounts['13o'] ?? 0) + (modCounts['13º'] ?? 0),
           },
         },
       },
@@ -305,10 +309,13 @@ api.get(
         processed,
         identified: counts.organizado ?? 0,
         organized: counts.organizado ?? 0,
-        mensal: modCounts.MENSAL ?? 0,
+        mensal:
+          (modCounts.MENSAL ?? 0) +
+          (modCounts['MENSAL 1ª JANELA'] ?? 0) +
+          (modCounts['MENSAL 2ª JANELA'] ?? 0),
         adiantamento: modCounts.ADIANTAMENTO ?? 0,
-        ferias: modCounts['FÉRIAS'] ?? 0,
-        decimoTerceiro: modCounts['13o'] ?? 0,
+        ferias: (modCounts['FÉRIAS'] ?? 0) + (modCounts['FERIAS'] ?? 0),
+        decimoTerceiro: (modCounts['13o'] ?? 0) + (modCounts['13º'] ?? 0),
         pending: (counts.revisao ?? 0) + (counts.nao_identificado ?? 0),
         outOfBase: counts.fora_da_base ?? 0,
         review: counts.revisao ?? 0,
@@ -555,6 +562,18 @@ api.post(
     await reconcileRePagesWithBases();
     const re = reclassifyPending();
     res.json({ ok: true, loaded, reclassified: re, summary: getSpreadsheetsSummary() });
+  }),
+);
+
+api.delete(
+  '/spreadsheets',
+  WRITE,
+  wrap(async (req, res) => {
+    const rawKind = req.query.kind ? String(req.query.kind) : undefined;
+    const kind: SpreadsheetKind | undefined =
+      rawKind === 'dados_colab' || rawKind === 'matriz_auditoria' ? rawKind : undefined;
+    const summary = deleteSpreadsheets(kind, req.user!.email);
+    res.json({ ok: true, summary });
   }),
 );
 
@@ -923,10 +942,13 @@ function batchCounts(id: string) {
     queued: c.na_fila ?? 0,
     processing: c.processando ?? 0,
     organized: c.organizado ?? 0,
-    mensal: m.MENSAL ?? 0,
+    mensal:
+      (m.MENSAL ?? 0) +
+      (m['MENSAL 1ª JANELA'] ?? 0) +
+      (m['MENSAL 2ª JANELA'] ?? 0),
     adiantamento: m.ADIANTAMENTO ?? 0,
-    ferias: m['FÉRIAS'] ?? 0,
-    decimoTerceiro: m['13o'] ?? 0,
+    ferias: (m['FÉRIAS'] ?? 0) + (m['FERIAS'] ?? 0),
+    decimoTerceiro: (m['13o'] ?? 0) + (m['13º'] ?? 0),
     review: c.revisao ?? 0,
     unidentified: c.nao_identificado ?? 0,
     duplicates: c.duplicado ?? 0,

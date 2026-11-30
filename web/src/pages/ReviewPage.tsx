@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -7,7 +8,8 @@ import {
   Check,
   Copy,
   Trash2,
-  FolderPlus
+  FolderPlus,
+  FolderCheck,
 } from 'lucide-react';
 import { api } from '../api/client.js';
 import { StatusBadge } from '../components/common/Badge.js';
@@ -15,6 +17,7 @@ import { PdfViewerModal } from '../components/common/PdfViewerModal.js';
 import type { DocumentItem, Region, CR } from '../types/index.js';
 
 export const ReviewPage: React.FC = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'pendentes' | 'fora_da_base' | 'duplicados'>('pendentes');
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [outOfBaseDocs, setOutOfBaseDocs] = useState<DocumentItem[]>([]);
@@ -185,23 +188,24 @@ export const ReviewPage: React.FC = () => {
   return (
     <div className="space-y-5 max-w-7xl mx-auto pb-10">
       {/* Cabeçalho e Abas (Revisão Manual / Duplicidades) */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded border border-slate-200">
+      <div className="animate-reveal flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="text-lg font-bold text-slate-900 tracking-tight">
-            Revisão Manual e Tratamento de Duplicidades
+          <span className="kicker block mb-2">Auditoria e Exceções</span>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0A0F0E] tracking-[-0.03em] leading-tight">
+            Revisão e Duplicados
           </h1>
-          <p className="text-xs text-slate-600 mt-0.5">
-            Classificação assistida de comprovantes pendentes (Regional, CR, Funcionário e Modalidade) e deliberação sobre arquivos duplicados.
+          <p className="text-sm text-slate-600 mt-1.5">
+            Classificação assistida de pendências reais, consulta aos fora das bases e limpeza de arquivos duplicados.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center bg-slate-100 p-1 rounded border border-slate-200 text-xs">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center bg-white p-1.5 rounded-full border border-[#0A0F0E]/[0.1] text-xs">
             <button
               type="button"
               onClick={() => setActiveTab('pendentes')}
-              className={`px-3 py-1.5 rounded font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'pendentes' ? 'bg-[#0F172A] text-white' : 'text-slate-600 hover:text-slate-900'
+              className={`px-3.5 py-1.5 rounded-full font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'pendentes' ? 'bg-[#0A0F0E] text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5" />
@@ -210,8 +214,8 @@ export const ReviewPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('fora_da_base')}
-              className={`px-3 py-1.5 rounded font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'fora_da_base' ? 'bg-[#0F172A] text-white' : 'text-slate-600 hover:text-slate-900'
+              className={`px-3.5 py-1.5 rounded-full font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'fora_da_base' ? 'bg-[#0A0F0E] text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <span>Fora das Bases ({outOfBaseDocs.length})</span>
@@ -219,8 +223,8 @@ export const ReviewPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('duplicados')}
-              className={`px-3 py-1.5 rounded font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
-                activeTab === 'duplicados' ? 'bg-[#0F172A] text-white' : 'text-slate-600 hover:text-slate-900'
+              className={`px-3.5 py-1.5 rounded-full font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeTab === 'duplicados' ? 'bg-[#0A0F0E] text-white' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Copy className="w-3.5 h-3.5" />
@@ -242,10 +246,19 @@ export const ReviewPage: React.FC = () => {
           <button
             onClick={handleReclassifyAll}
             disabled={reclassifying}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-semibold bg-white border border-slate-300 text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
+            className="btn-secondary px-3.5 py-2 text-xs cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 text-slate-700 ${reclassifying ? 'animate-spin' : ''}`} />
             <span>Reprocessar Fila</span>
+          </button>
+
+          <button
+            onClick={() => navigate('/documentos-organizados')}
+            className="btn-primary-brand px-4 py-2 text-xs cursor-pointer"
+          >
+            <FolderCheck className="w-3.5 h-3.5" />
+            <span>Avançar para Pastas Finais</span>
+            <span aria-hidden="true" className="text-sm leading-none opacity-80">›</span>
           </button>
         </div>
       </div>
@@ -303,7 +316,7 @@ export const ReviewPage: React.FC = () => {
                     onClick={() => loadDocDetail(doc.id)}
                     className={`p-3 rounded border text-xs cursor-pointer transition-colors ${
                       isSelected
-                        ? 'border-[#0369A1] bg-sky-50/40 ring-1 ring-[#0369A1]'
+                        ? 'border-[#0F5C4D] bg-[#EEF7F5]/40 ring-1 ring-[#0F5C4D]'
                         : 'border-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -350,7 +363,7 @@ export const ReviewPage: React.FC = () => {
 
                   <button
                     onClick={() => setViewingPdf({ id: selectedDoc.id, name: selectedDoc.original_name })}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded text-xs font-semibold bg-[#0F172A] text-white hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded text-xs font-semibold bg-[#0A0F0E] text-white hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>Visualizar PDF do Comprovante</span>
@@ -417,7 +430,7 @@ export const ReviewPage: React.FC = () => {
                             }}
                             className={`p-3 rounded border text-xs flex items-center justify-between cursor-pointer transition-colors ${
                               selectedCrCode === cand.crCode
-                                ? 'border-[#0369A1] bg-sky-50/50 ring-1 ring-[#0369A1]'
+                                ? 'border-[#0F5C4D] bg-[#EEF7F5]/50 ring-1 ring-[#0F5C4D]'
                                 : 'border-slate-200 hover:bg-slate-50'
                             }`}
                           >
@@ -431,7 +444,7 @@ export const ReviewPage: React.FC = () => {
                                 {cand.valorLiquido ? ` • Líquido Base: R$ ${cand.valorLiquido}` : ''}
                               </div>
                             </div>
-                            <span className="px-2.5 py-1 rounded text-xs font-semibold bg-[#0F172A] text-white">
+                            <span className="px-2.5 py-1 rounded text-xs font-semibold bg-[#0A0F0E] text-white">
                               Usar Sugestão
                             </span>
                           </div>
@@ -520,7 +533,7 @@ export const ReviewPage: React.FC = () => {
                           id="remember-cb"
                           checked={rememberOverride}
                           onChange={(e) => setRememberOverride(e.target.checked)}
-                          className="w-3.5 h-3.5 rounded text-[#0369A1]"
+                          className="w-3.5 h-3.5 rounded text-[#0F5C4D]"
                         />
                         <label htmlFor="remember-cb" className="text-xs text-slate-700 font-medium cursor-pointer">
                           <strong>Memorizar vínculo para este funcionário</strong> (classifica automaticamente outros comprovantes pendentes deste mesmo favorecido)
@@ -537,7 +550,7 @@ export const ReviewPage: React.FC = () => {
                         onClick={handleClassify}
                         className={`inline-flex items-center gap-2 px-5 py-2.5 rounded text-xs font-semibold transition-colors ${
                           selectedCrCode && !submitting
-                            ? 'bg-[#0369A1] hover:bg-[#075985] text-white cursor-pointer'
+                            ? 'bg-[#0F5C4D] hover:bg-[#0B463B] text-white cursor-pointer'
                             : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                         }`}
                       >
@@ -560,7 +573,7 @@ export const ReviewPage: React.FC = () => {
                         onClick={() => handleDuplicateDecision('manter')}
                         className={`inline-flex items-center gap-2 px-4 py-2 rounded text-xs font-semibold transition-colors ${
                           selectedCrCode && !submitting
-                            ? 'bg-[#0F172A] hover:bg-slate-800 text-white cursor-pointer'
+                            ? 'bg-[#0A0F0E] hover:bg-slate-800 text-white cursor-pointer'
                             : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                         }`}
                       >
